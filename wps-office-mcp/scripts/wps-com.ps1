@@ -1,23 +1,59 @@
 ﻿# Input: Action 名称与 JSON 参数
 # Output: WPS COM 调用结果 JSON
-# Pos: Windows COM 桥接脚本。一旦我被修改，请更新我的头部注释（Updated: 2026-05-26 15:30:00 CST），以及所属文件夹的md。
+# Pos: Windows COM 桥接脚本。一旦我被修改，请更新我的头部注释（Updated: 2026-08-24 CST），以及所属文件夹的md。
 # WPS COM Bridge - PowerShell script for WPS COM operations
 # Full implementation for Excel, Word, PPT, and common conversions
-# Usage: powershell -File wps-com.ps1 -Action <action> -Params <json>
+# Usage: pwsh.exe -File wps-com.ps1 -Action <action> -Params <json>
 
 param(
     [string]$Action,
     [string]$Params = "{}"
 )
 
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    throw 'wps-com.ps1 requires PowerShell 7 or newer.'
+}
+
 $OutputEncoding = [System.Text.Encoding]::UTF8
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+if (-not ('WpsRotActiveObject' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+
+public static class WpsRotActiveObject
+{
+    [DllImport("ole32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+    private static extern void CLSIDFromProgID(string progId, out Guid clsid);
+
+    [DllImport("oleaut32.dll", PreserveSig = false)]
+    private static extern void GetActiveObject(
+        ref Guid clsid,
+        IntPtr reserved,
+        [MarshalAs(UnmanagedType.IUnknown)] out object value);
+
+    public static object Get(string progId)
+    {
+        CLSIDFromProgID(progId, out Guid clsid);
+        GetActiveObject(ref clsid, IntPtr.Zero, out object value);
+        return value;
+    }
+}
+'@
+}
+
+function Get-RunningComObject([string]$ProgId) {
+    try { return [WpsRotActiveObject]::Get($ProgId) }
+    catch { return $null }
+}
 
 # ==================== COM Object Getters ====================
 
 function Get-WpsExcel {
-    try { return [System.Runtime.InteropServices.Marshal]::GetActiveObject('Ket.Application') }
-    catch {
+    $running = Get-RunningComObject 'Ket.Application'
+    if ($null -ne $running) { return $running }
+    try {
         try {
             $app = New-Object -ComObject 'Ket.Application'
             if ($app) { return $app }
@@ -34,12 +70,13 @@ function Get-WpsExcel {
             } catch {}
         }
         return $null
-    }
+    } catch { return $null }
 }
 
 function Get-WpsWord {
-    try { return [System.Runtime.InteropServices.Marshal]::GetActiveObject('Kwps.Application') }
-    catch {
+    $running = Get-RunningComObject 'Kwps.Application'
+    if ($null -ne $running) { return $running }
+    try {
         try {
             $app = New-Object -ComObject 'Kwps.Application'
             if ($app) { return $app }
@@ -56,12 +93,13 @@ function Get-WpsWord {
             } catch {}
         }
         return $null
-    }
+    } catch { return $null }
 }
 
 function Get-WpsPpt {
-    try { return [System.Runtime.InteropServices.Marshal]::GetActiveObject('Kwpp.Application') }
-    catch {
+    $running = Get-RunningComObject 'Kwpp.Application'
+    if ($null -ne $running) { return $running }
+    try {
         try {
             $app = New-Object -ComObject Kwpp.Application
             try { $app.Visible = $true } catch {}
@@ -82,7 +120,7 @@ function Get-WpsPpt {
             } catch {}
         }
         return $null
-    }
+    } catch { return $null }
 }
 
 # 解析目标演示文稿：优先按 presentationName 精确定位（避免多文稿打开时 ActivePresentation 漂移），
