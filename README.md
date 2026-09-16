@@ -1,4 +1,4 @@
-# WPS Skills
+# WPS Office Plugin
 
 > 此项目的任何功能、架构更新，必须在结束后同步更新相关文档。这是我们契约的一部分。
 
@@ -49,7 +49,7 @@ cd ..
   "mcpServers": {
     "wps-office": {
       "command": "node",
-      "args": ["/你的路径/wps-skills/wps-office-mcp/dist/index.js"]
+      "args": ["/你的路径/wps-office/wps-office-mcp/dist/index.js"]
     }
   }
 }
@@ -61,7 +61,7 @@ cd ..
   "mcpServers": {
     "wps-office": {
       "command": "node",
-      "args": ["/你的路径/wps-skills/wps-office-mcp/dist/index.js"]
+      "args": ["/你的路径/wps-office/wps-office-mcp/dist/index.js"]
     }
   }
 }
@@ -71,9 +71,9 @@ cd ..
 ```toml
 [mcp_servers.wps-office]
 command = "node"
-args = ["/你的路径/wps-skills/wps-office-mcp/dist/index.js"]
+args = ["/你的路径/wps-office/wps-office-mcp/dist/index.js"]
 ```
-或命令行注册：`codex mcp add wps-office -- node /你的路径/wps-skills/wps-office-mcp/dist/index.js`
+或命令行注册：`codex mcp add wps-office -- node /你的路径/wps-office/wps-office-mcp/dist/index.js`
 
 **Augment / 其他MCP兼容IDE** — 参考各IDE的MCP Server配置文档，使用相同的command和args。本项目 MCP Server 为标准 stdio 实现（spec 2025-11-25），与所有 MCP 一等客户端（Claude Code / Cursor / Codex CLI / GitHub Copilot CLI / Windsurf 等）兼容。
 
@@ -101,10 +101,10 @@ bash scripts/install.sh
 mkdir -p ~/.claude/skills
 
 # 创建符号链接
-ln -sf "$(pwd)/skills/wps-excel" ~/.claude/skills/wps-excel
-ln -sf "$(pwd)/skills/wps-word" ~/.claude/skills/wps-word
-ln -sf "$(pwd)/skills/wps-ppt" ~/.claude/skills/wps-ppt
-ln -sf "$(pwd)/skills/wps-office" ~/.claude/skills/wps-office
+ln -sf "$(pwd)/plugins/wps-office/skills/wps-excel" ~/.claude/skills/wps-excel
+ln -sf "$(pwd)/plugins/wps-office/skills/wps-word" ~/.claude/skills/wps-word
+ln -sf "$(pwd)/plugins/wps-office/skills/wps-ppt" ~/.claude/skills/wps-ppt
+ln -sf "$(pwd)/plugins/wps-office/skills/wps-office" ~/.claude/skills/wps-office
 ```
 
 ### 步骤6: 验证安装
@@ -151,3 +151,19 @@ MCP Server层(239个工具)
 ## 许可证
 
 MIT
+
+## Codex plugin source and installation
+
+`AGENTS.md` governs this repository's maintenance. Runtime behavior is loaded from
+`plugins/wps-office/skills/`, not from the source-root AGENTS.md in other projects.
+Each consumer project stays independent.
+
+```powershell
+codex plugin marketplace add 'F:\Resources\Projects\CodexPlugins\wps-office'
+codex plugin add 'wps-office@wps-office-local'
+```
+
+After installation, start a new Codex task to pick up the installed Skill metadata.
+Read only the Skill and references relevant to the task. Native applications and
+MCP dependencies must be available separately; installing Skills does not prove a
+live connection or grant additional permissions.

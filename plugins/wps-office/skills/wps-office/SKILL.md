@@ -363,3 +363,7 @@ ELSE:
 *Skill by lc2panda - WPS MCP Project*
 
 <!-- 审计记录：2026-03-21 T18 同步工具列表至224个（Excel80+Word24+PPT111+通用9），与代码100%同步 -->
+
+## Codex installation boundary
+
+This Skill and the three WPS application Skills are supplied by the `wps-office` Codex plugin. Reuse the existing `wps-office` MCP registration and its tool-approval policy. The Node server source remains in the repository’s native `wps-office-mcp/` package; installing Skills does not start WPS or replace that server. Work on the user’s intended live document/application when live control is requested, and keep real documents and generated outputs in the consuming project.

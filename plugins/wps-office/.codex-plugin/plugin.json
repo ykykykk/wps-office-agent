@@ -1,0 +1,23 @@
+{
+  "name": "wps-office",
+  "version": "1.0.0+codex.20260903090630",
+  "description": "WPS Office reusable workflows and native integration guidance.",
+  "author": {
+    "name": "Personal Codex"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "WPS Office",
+    "shortDescription": "Use WPS Office workflows across projects.",
+    "longDescription": "Reusable Skills and operational resources with explicit native dependencies and user-led checking.",
+    "developerName": "Personal Codex",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Use the WPS Office workflow for this task."
+    ]
+  }
+}

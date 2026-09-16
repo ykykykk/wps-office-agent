@@ -1,0 +1,20 @@
+{
+  "name": "wps-office-local",
+  "interface": {
+    "displayName": "WPS Office Local"
+  },
+  "plugins": [
+    {
+      "name": "wps-office",
+      "source": {
+        "source": "local",
+        "path": "./plugins/wps-office"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

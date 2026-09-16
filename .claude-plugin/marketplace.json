@@ -15,10 +15,10 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/wps-excel",
-        "./skills/wps-word",
-        "./skills/wps-ppt",
-        "./skills/wps-office"
+        "./plugins/wps-office/skills/wps-excel",
+        "./plugins/wps-office/skills/wps-word",
+        "./plugins/wps-office/skills/wps-ppt",
+        "./plugins/wps-office/skills/wps-office"
       ]
     }
   ]

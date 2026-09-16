@@ -155,10 +155,10 @@ claude mcp add wps-office node $(pwd)/wps-office-mcp/dist/index.js
 
 # 注册 Skills
 mkdir -p ~/.claude/skills
-ln -sf $(pwd)/skills/wps-excel ~/.claude/skills/wps-excel
-ln -sf $(pwd)/skills/wps-word ~/.claude/skills/wps-word
-ln -sf $(pwd)/skills/wps-ppt ~/.claude/skills/wps-ppt
-ln -sf $(pwd)/skills/wps-office ~/.claude/skills/wps-office
+ln -sf $(pwd)/plugins/wps-office/skills/wps-excel ~/.claude/skills/wps-excel
+ln -sf $(pwd)/plugins/wps-office/skills/wps-word ~/.claude/skills/wps-word
+ln -sf $(pwd)/plugins/wps-office/skills/wps-ppt ~/.claude/skills/wps-ppt
+ln -sf $(pwd)/plugins/wps-office/skills/wps-office ~/.claude/skills/wps-office
 ```
 
 ### Step 3: 安装后验证
@@ -340,10 +340,10 @@ claude mcp add wps-office node <项目根目录的绝对路径>/wps-office-mcp/d
 ```bash
 PROJECT_DIR=<项目根目录的绝对路径>
 mkdir -p ~/.claude/skills
-ln -sf "$PROJECT_DIR/skills/wps-excel" ~/.claude/skills/wps-excel
-ln -sf "$PROJECT_DIR/skills/wps-word" ~/.claude/skills/wps-word
-ln -sf "$PROJECT_DIR/skills/wps-ppt" ~/.claude/skills/wps-ppt
-ln -sf "$PROJECT_DIR/skills/wps-office" ~/.claude/skills/wps-office
+ln -sf "$PROJECT_DIR/plugins/wps-office/skills/wps-excel" ~/.claude/skills/wps-excel
+ln -sf "$PROJECT_DIR/plugins/wps-office/skills/wps-word" ~/.claude/skills/wps-word
+ln -sf "$PROJECT_DIR/plugins/wps-office/skills/wps-ppt" ~/.claude/skills/wps-ppt
+ln -sf "$PROJECT_DIR/plugins/wps-office/skills/wps-office" ~/.claude/skills/wps-office
 ```
 
 验证：
