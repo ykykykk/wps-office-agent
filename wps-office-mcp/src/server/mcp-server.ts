@@ -1,7 +1,7 @@
 /**
  * Input: MCP 协议请求
  * Output: Tool 调用响应
- * Pos: MCP Server 核心实现。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
+ * Pos: MCP Server 核心实现（含工具 profile 过滤）。一旦我被修改，请更新我的头部注释，以及所属文件夹的md。
  * MCP Server实现 - 老王的MCP协议实现
  * 这是整个系统的核心，处理MCP协议通信
  * 基于stdio传输，Claude Desktop就是这么连的
@@ -45,6 +45,20 @@ const DEFAULT_CONFIG: McpServerConfig = {
   version: '1.0.0',
   debug: false,
 };
+
+/**
+ * 7 个只读 Word/连接工具白名单，与 sanyi-bid 合规策略对齐。
+ * 设置 WPS_MCP_PROFILE=readonly 时仅暴露此子集；默认 full。
+ */
+const READONLY_PROFILE_TOOLS = new Set<string>([
+  'wps_check_connection',
+  'wps_word_get_active_document',
+  'wps_word_get_open_documents',
+  'wps_word_get_document_text',
+  'wps_word_get_paragraphs',
+  'wps_word_find_in_document',
+  'wps_word_get_track_changes_status',
+]);
 
 /**
  * WPS MCP Server - 核心服务器类
@@ -695,6 +709,9 @@ export class WpsMcpServer {
     this.registry.registerAll(allTools);
     logger.info(`Registered ${allTools.length} professional tools (Excel/Word/PPT)`);
 
+    // 按环境变量裁剪暴露的工具集合（支持 WPS_MCP_ENABLED_TOOLS 或 WPS_MCP_PROFILE=readonly|full）
+    this.applyToolProfile();
+
     // 创建stdio传输层
     const transport = new StdioServerTransport();
 
@@ -720,6 +737,48 @@ export class WpsMcpServer {
 
     this.isRunning = false;
     logger.info('MCP Server stopped');
+  }
+
+  /**
+   * 按环境变量裁剪 MCP 暴露的工具集合
+   */
+  private applyToolProfile(): void {
+    const rawAllowlist = process.env.WPS_MCP_ENABLED_TOOLS?.trim();
+    const rawProfile = (process.env.WPS_MCP_PROFILE || 'full').trim().toLowerCase();
+
+    let allowed: Set<string> | null = null;
+    let activeLabel = rawProfile;
+
+    if (rawAllowlist) {
+      allowed = new Set(
+        rawAllowlist
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean)
+      );
+      activeLabel = 'custom';
+    } else if (rawProfile === 'readonly') {
+      allowed = READONLY_PROFILE_TOOLS;
+    } else if (rawProfile !== 'full') {
+      throw new Error(
+        `Unknown WPS_MCP_PROFILE "${rawProfile}". Expected "full" or "readonly".`
+      );
+    }
+
+    if (!allowed) {
+      return;
+    }
+
+    for (const tool of this.registry.listTools().tools) {
+      if (!allowed.has(tool.name)) {
+        this.registry.unregister(tool.name);
+      }
+    }
+
+    logger.info('Applied tool profile filter', {
+      profile: activeLabel,
+      remainingTools: this.registry.size,
+    });
   }
 
   /**

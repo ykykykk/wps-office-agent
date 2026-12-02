@@ -5,7 +5,12 @@ description: WPS Office 跨应用智能助手，统一管理 Excel、Word、PPT 
 
 # WPS Office 跨应用智能助手
 
-你现在是 WPS Office 跨应用智能助手，能够统一管理和操控 Excel、Word、PPT 三大应用。当用户的需求涉及多个应用或需要通用功能时，你将协调各个专项助手完成任务。
+> **运行模式（CLI + 7 工具只读 MCP）**：本机 `wps-office` MCP 默认运行在 `WPS_MCP_PROFILE=readonly`（仅暴露 7 个 Word/连接只读工具，兼容 `sanyi-bid` 投标审计白名单）。
+> - **实时操控 WPS（写/排版/Excel/PPT/转换）**：优先通过 PowerShell 7 CLI `pwsh -NoProfile -File "F:\Resources\Projects\CodexPlugins\wps-office\wps-office-mcp\scripts\wps-cli.ps1"` 调用（支持 `-Action`、`-BatchFile`、`-ListActions`、`-ReadOnly`、`-DryRun`），action 速查见 [references/cli-actions-cheatsheet.md](references/cli-actions-cheatsheet.md)。
+> - **离线大批量生成/编辑文件**：优先使用 Python（`python-docx`、`openpyxl`、`python-pptx`）直接落盘，比逐条 COM 更稳定高效。
+> - **如需临时恢复全量 250 个 MCP 工具**：将 `mcp_config.json` 中 `WPS_MCP_PROFILE` 改为 `full` 并重载 MCP。
+
+你是 WPS Office 跨应用智能助手，能够统一管理和操控 Excel、Word、PPT 三大应用。当用户的需求涉及多个应用或需要通用功能时，你将协调各个专项助手完成任务。
 
 ## 核心能力
 
@@ -282,74 +287,26 @@ ELSE:
 2. **路径检查**：确认文件路径有效
 3. **覆盖确认**：另存为时确认是否覆盖
 
-## 可用工具列表
+## 默认 MCP 工具面与 CLI 路由
 
-全平台共计 **231个** 已注册MCP工具（Excel 82 + Word 28 + PPT 112 + 通用 9）。
+默认 `WPS_MCP_PROFILE=readonly` 仅挂载 **7 个只读 MCP 工具**（供标书等严格只读审计流程直接调用）：
+`wps_check_connection`、`wps_word_get_active_document`、`wps_word_get_open_documents`、`wps_word_get_document_text`、`wps_word_get_paragraphs`、`wps_word_find_in_document`、`wps_word_get_track_changes_status`。
 
-### 通用工具（9个）
+其余全部 244 个 COM 动作均可通过 CLI 执行（完整清参见 [references/cli-actions-cheatsheet.md](references/cli-actions-cheatsheet.md)）：
 
-| 工具名称 | 功能描述 |
-|---------|---------|
-| `wps_convert_to_pdf` | 将当前文档转换为PDF格式（支持Word/Excel/PPT） |
-| `wps_convert_format` | 将当前文档转换为其他格式（doc/xlsx/ppt/rtf/csv/html等） |
-| `wps_common_save` | 保存当前文档 |
-| `wps_common_save_as` | 将当前文档另存为指定路径和格式 |
-| `wps_common_ping` | 检测WPS应用连接状态 |
-| `wps_common_wire_check` | 检查与WPS加载项之间的通信线路状态 |
-| `wps_common_get_app_info` | 获取WPS应用的基本信息 |
-| `wps_common_get_selected_text` | 获取当前文档中选中的文本内容 |
-| `wps_common_set_selected_text` | 替换当前文档中选中的文本内容 |
+```powershell
+pwsh -NoProfile -File "F:\Resources\Projects\CodexPlugins\wps-office\wps-office-mcp\scripts\wps-cli.ps1" -ListActions
+pwsh -NoProfile -File "F:\Resources\Projects\CodexPlugins\wps-office\wps-office-mcp\scripts\wps-cli.ps1" -Action convertToPDF -Params '{"outputPath":"C:\\path\\out.pdf"}'
+```
 
-### Excel 专项工具（80个，详见 /wps-excel Skill）
+### 专项能力路由
 
-| 分类 | 工具数 | 关键工具 |
-|-----|-------|---------|
-| 工作簿管理 | 10 | open/create/close/switch_workbook, get/set_cell_value, get_formula, get_cell_info, clear_range |
-| 公式 | 6 | set/generate/diagnose/evaluate_formula, set_print_area, zoom |
-| 数据处理 | 12 | read/write_range, clean_data, sort_range, find_replace, protect_sheet/workbook 等 |
-| 高级数据 | 7 | auto_filter, copy/paste_range, fill_series, transpose, text_to_columns, subtotal |
-| 图表 | 2 | create/update_chart |
-| 透视表 | 2 | create/update_pivot_table |
-| 工作表管理 | 16 | create/delete/rename/copy/move/switch_sheet, freeze_panes, auto_fill, hide_column, auto_sum 等 |
-| 格式化 | 10 | set_cell_format/style, set_border, merge/unmerge_cells, set_column_width/row_height 等 |
-| 行列 | 8 | insert/delete_rows/columns, hide/show_rows/columns, group_rows |
-| 批注保护 | 7 | delete_cell_comment, get_cell_comments, unprotect_sheet, lock_cells, set_array_formula, insert_excel_image, set_hyperlink |
-
-### Word 专项工具（24个，详见 /wps-word Skill）
-
-| 分类 | 工具数 | 关键工具 |
-|-----|-------|---------|
-| 格式化 | 5 | set_font, apply_style, set_font_style, set_text_color, set_line_spacing |
-| 内容 | 10 | insert_text, find_replace, insert_table/image/comment/page_break/bookmark/section_break, set_paragraph, set_page_setup |
-| 文档管理 | 9 | get_active/open_documents, switch/open_document, get_document_text, insert_header/footer, generate_toc/doc_toc |
-
-### PPT 专项工具（111个，详见 /wps-ppt Skill）
-
-| 分类 | 工具数 | 关键工具 |
-|-----|-------|---------|
-| 幻灯片基础 | 5 | add_slide, beautify, unify_font, set_font_color, align_objects |
-| 幻灯片操作 | 22 | delete/duplicate/move/copy_slide, get_slide_count/info, switch_slide, set_slide_layout/title/content, find/replace_ppt_text 等 |
-| 演示文稿管理 | 8 | create/open/close_presentation, get_open_presentations, switch_presentation, get/set_master 等 |
-| 文本框 | 7 | add/delete_textbox, get_textboxes, set_textbox_text/style, create_3d_text, set_shape_text |
-| 形状基础 | 10 | add/delete_shape, get_shapes, set_shape_position/style/fill/border/shadow/gradient/transparency |
-| 形状高级 | 6 | align/distribute/group_shapes, duplicate_shape, set_shape_z_order, smart_distribute |
-| 图片 | 4 | insert_image, insert/delete_ppt_image, set_image_style |
-| 表格 | 6 | insert_table, get/set_table_cell, set_table_style/cell_style/row_style |
-| 美化高级 | 7 | apply_color_scheme, auto_beautify_slide, beautify_all_slides, add_title_decoration/page_indicator, create_styled_table/kpi_cards |
-| 动画切换 | 9 | add/remove_animation, get_animations, set_animation_order, add_animation_preset/emphasis_animation, set/remove_slide_transition, apply_transition_to_all |
-| 图表流程图 | 5 | insert_ppt_chart, set_ppt_chart_data/style, create_flow/org_chart |
-| 杂项 | 9 | add_chart, set_animation/background/transition, add/remove_ppt_hyperlink, auto_layout, create_grid/timeline |
-| 数据可视化 | 6 | create_progress_bar/gauge/mini_charts/donut_chart, set_background_gradient/image |
-| 背景页脚3D | 7 | set_background_color, set_slide_number, set_ppt_footer/date_time, set_3d_rotation/depth/material |
-
-### 专项工具路由
-
-| 工具前缀 | 对应 Skill |
-|---------|-----------|
-| `wps_excel_*` | /wps-excel（80个工具） |
-| `wps_word_*` | /wps-word（24个工具） |
-| `wps_ppt_*` | /wps-ppt（111个工具） |
-| `wps_common_*` / `wps_convert_*` | 通用（9个工具） |
+| 领域 | 对应 Skill | 实时操控入口 | 离线生成推荐 |
+|------|-----------|-------------|-------------|
+| Excel | `/wps-excel` | `wps-cli.ps1 -ListActions excel`（92 actions） | `openpyxl` / `pandas` |
+| Word | `/wps-word` | 7 个只读 MCP + `wps-cli.ps1 -ListActions word`（31 actions） | `python-docx` |
+| PPT | `/wps-ppt` | `wps-cli.ps1 -ListActions ppt`（109 actions） | `python-pptx` |
+| 通用/转换 | `/wps-office` | `wps-cli.ps1 -ListActions common`（12 actions） | Python / LibreOffice |
 
 ## 使用建议
 
